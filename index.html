@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zxx">
+    <head>
+        <meta charset="utf-8">
+        <title>Seaside Hotel</title>
+        <link rel="icon" href="images/icon.png" type="image/gif" sizes="16x16">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="">
+        <meta name="keywords" content="">
+        <meta name="author" content="">
+
+        <!-- CSS Files
+        ================================================== -->
+        <link rel="stylesheet" href="js/css/bootstrap.min.css" type="text/css" id="bootstrap">
+        <link rel="stylesheet" href="js/css/plugins.css" type="text/css">
+        <link rel="stylesheet" href="js/css/style.css" type="text/css">
+        <link rel="stylesheet" href="js/css/color.css" type="text/css">
+
+        <!-- color scheme -->
+        <link rel="stylesheet" href="js/css/colors/brown.css" type="text/css" id="colors">
+
+        <!-- Local design overrides (safe, non-breaking) -->
+        <style>
+            :root{
+                --bg: #0b0d10;
+                --surface: rgba(255,255,255,.06);
+                --surface-2: rgba(255,255,255,.10);
+                --text: rgba(255,255,255,.92);
+                --muted: rgba(255,255,255,.72);
+                --border: rgba(255,255,255,.12);
+                --shadow: 0 18px 55px rgba(0,0,0,.45);
+
+                --brand: #b58a5a;          /* warm luxury brown */
+                --brand-2: #e7c8a7;        /* highlight */
+
+                --radius: 18px;
+            }
+
+            html{ scroll-behavior:smooth; }
+            body{
+                background: radial-gradient(1200px 800px at 20% -10%, rgba(181,138,90,.25), transparent 60%),
+                            radial-gradient(900px 700px at 90% 10%, rgba(231,200,167,.18), transparent 55%),
+                            var(--bg);
+                color: var(--text);
+                letter-spacing: .2px;
+                text-rendering: optimizeLegibility;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+
+            /* Make sections feel more premium */
+            #content section{
+                position: relative;
+                overflow: clip;
+            }
+
+            /* Header: glass + stronger contrast for logo/menu */
+            header.header-fullwidth.transparent{
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 1000;
+                transition: background-color .25s ease, backdrop-filter .25s ease, box-shadow .25s ease;
+                background: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,.12));
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                box-shadow: 0 1px 0 rgba(255,255,255,.06);
+            }
+
+            /* Index: force top menu instead of slide overlay */
+            #mo-button-open,
+            #menu-overlay{ display:none !important; }
+
+            header .de-flex{
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                gap: 16px;
+                padding: 10px 0;
+            }
+            header .de-flex-col{ display:flex; align-items:center; gap: 14px; }
+
+            #mainmenu{
+                display:flex;
+                align-items:center;
+                gap: 18px;
+                list-style:none;
+                margin: 0;
+                padding: 0;
+            }
+            #mainmenu > li{
+                position: relative;
+                display:flex;
+                align-items:center;
+                margin: 0;
+                padding: 0;
+            }
+            #mainmenu > li > a{
+                color: rgba(255,255,255,.90);
+                font-weight: 650;
+                letter-spacing: .2px;
+                padding: 10px 8px;
+                display:flex;
+                align-items:center;
+                line-height: 1;
+                margin: 0;
+            }
+            #mainmenu > li > a:hover{ color: #fff; }
+
+            /* dropdown */
+            #mainmenu > li > ul{
+                position:absolute;
+                top: 100%;
+                left: 0;
+                min-width: 240px;
+                padding: 10px;
+                margin: 0;
+                list-style: none;
+                background: rgba(0,0,0,.62);
+                border: 1px solid rgba(255,255,255,.14);
+                border-radius: 14px;
+                box-shadow: 0 20px 60px rgba(0,0,0,.55);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                display:none;
+            }
+            #mainmenu > li:hover > ul{ display:block; }
+            #mainmenu > li > ul a{
+                display:block;
+                padding: 10px 10px;
+                color: rgba(255,255,255,.88);
+                border-radius: 10px;
+            }
+            #mainmenu > li > ul a:hover{
+                background: rgba(255,255,255,.08);
+                color: #fff;
+            }
+
+            header .d-extra .btn-main{ white-space: nowrap; }
+
+            @media (max-width: 991px){
+                /* On small screens keep it simple (top bar + booking) */
+                #mainmenu{ display:none; }
+            }
+
+            /* Ensure hero isn't covered by fixed header */
+            #content > section:first-of-type{ padding-top: 110px; }
+            @media (max-width: 991px){
+                #content > section:first-of-type{ padding-top: 92px; }
+            }
+
+            /* Hero overlay: richer gradient for readability */
+            .de-overlay{
+                background: linear-gradient(120deg, rgba(0,0,0,.70), rgba(0,0,0,.20) 55%, rgba(0,0,0,.55));
+            }
+            .vertical-center h1{
+                font-weight: 750;
+                line-height: 1.05;
+                letter-spacing: -0.8px;
+                text-shadow: 0 18px 50px rgba(0,0,0,.55);
+                margin-bottom: 14px;
+            }
+            .vertical-center .lead{
+                color: var(--muted);
+                max-width: 42ch;
+                font-size: 1.05rem;
+                line-height: 1.65;
+            }
+
+            /* Buttons */
+            a.btn-main, .btn-main, a.btn-line, .btn-line{
+                border-radius: 999px !important;
+                transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
+            }
+            a.btn-main, .btn-main{
+                background: linear-gradient(135deg, var(--brand), #8b5e2d) !important;
+                box-shadow: 0 14px 40px rgba(181,138,90,.25);
+            }
+            a.btn-main:hover, .btn-main:hover{
+                transform: translateY(-2px);
+                box-shadow: 0 18px 50px rgba(181,138,90,.32);
+            }
+            a.btn-line, .btn-line{
+                border-color: rgba(231,200,167,.55) !important;
+                color: var(--text) !important;
+                background: rgba(255,255,255,.02);
+            }
+            a.btn-line:hover, .btn-line:hover{
+                transform: translateY(-2px);
+                background: rgba(255,255,255,.06);
+                border-color: rgba(231,200,167,.9) !important;
+                box-shadow: 0 18px 55px rgba(0,0,0,.40);
+            }
+
+            /* Info strip (opening times/location/support) */
+            .bg-color.text-light{
+                background: linear-gradient(135deg, rgba(181,138,90,.20), rgba(0,0,0,.15)) !important;
+                border-top: 1px solid rgba(255,255,255,.08);
+                border-bottom: 1px solid rgba(255,255,255,.08);
+            }
+            .info-box{
+                background: rgba(0,0,0,.18);
+                border: 1px solid rgba(255,255,255,.10);
+                border-radius: var(--radius);
+                box-shadow: 0 10px 35px rgba(0,0,0,.28);
+                height: 100%;
+            }
+            .info-box .info-box_title{ font-weight: 700; }
+            .info-box .info-box_subtite{ color: var(--muted); }
+
+            /* Section headings */
+            h2.title.center{
+                font-weight: 760;
+                letter-spacing: -0.4px;
+                margin-bottom: 10px;
+            }
+            .small-border{
+                background: linear-gradient(90deg, transparent, var(--brand-2), transparent) !important;
+                opacity: .9;
+            }
+
+            /* Rooms cards */
+            .de-room{
+                border-radius: calc(var(--radius) + 6px);
+                overflow: hidden;
+                background: rgba(255,255,255,.03);
+                border: 1px solid rgba(255,255,255,.10);
+                box-shadow: var(--shadow);
+                transform: translateZ(0);
+            }
+            .de-room .d-image{
+                position: relative;
+                overflow: hidden;
+            }
+            .de-room .d-image img.img-fluid{
+                transition: transform .5s ease, filter .5s ease;
+                filter: saturate(1.02) contrast(1.02);
+            }
+            .de-room:hover .d-image img.img-fluid{
+                transform: scale(1.04);
+            }
+            .de-room .d-label{
+                background: rgba(0,0,0,.55);
+                border: 1px solid rgba(255,255,255,.14);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border-radius: 999px;
+                padding: 8px 12px;
+            }
+            .de-room .d-text{
+                padding: 22px 22px 26px;
+            }
+            .de-room .d-text h3{
+                font-weight: 760;
+                margin-bottom: 10px;
+            }
+            .de-room .d-text p{
+                color: var(--muted);
+                line-height: 1.75;
+            }
+
+            /* Intro section (#79552A) – soften and add depth */
+            #section-intro{
+                background: linear-gradient(135deg, rgba(121,85,42,.92), rgba(45,28,12,.92)) !important;
+                border-top: 1px solid rgba(255,255,255,.10);
+                border-bottom: 1px solid rgba(255,255,255,.10);
+            }
+            #section-intro img.img-responsive{
+                border-radius: var(--radius);
+                box-shadow: 0 18px 55px rgba(0,0,0,.38);
+                border: 1px solid rgba(255,255,255,.14);
+            }
+
+            /* Floating social/book now pill */
+            .float-text{
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+            }
+            .float-text span a{
+                background: rgba(0,0,0,.35);
+                border: 1px solid rgba(255,255,255,.14);
+                border-radius: 999px;
+                padding: 10px 14px;
+                display: inline-block;
+                color: var(--text);
+            }
+            .float-text span a:hover{
+                border-color: rgba(231,200,167,.9);
+                box-shadow: 0 18px 55px rgba(0,0,0,.40);
+                transform: translateY(-1px);
+            }
+
+            /* Footer */
+            footer .subfooter{
+                border-top: 1px solid rgba(255,255,255,.10);
+                background: rgba(0,0,0,.35);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+
+            /* Accessibility: reduce motion */
+            @media (prefers-reduced-motion: reduce){
+                *{ scroll-behavior: auto !important; }
+                .de-room .d-image img.img-fluid,
+                a.btn-main, .btn-main, a.btn-line, .btn-line{ transition: none !important; }
+            }
+        </style>
+    </head>
+
+    <body>
+        
+        <div id="wrapper">
+            <!-- header begin -->
+            <header class="header-fullwidth menu-expand transparent">
+                <div class="container-fluid">
+                    <div class="row-fluid">
+                        <div class="col-md-12">
+                            <div class="de-flex">
+                                <div class="de-flex-col">
+                                    <!-- logo begin -->
+                                    <div id="logo">
+                                        <a href="index.html">
+                                            <img class="logo" src="images/logo.png" alt="">
+                                        </a>
+                                    </div>
+                                    <!-- logo close -->
+                                </div>
+
+                                <div class="de-flex-col">
+                                    <ul id="mainmenu"></ul>
+                                </div>
+
+                                <div class="de-flex-col">
+                                    <div class="d-extra">
+                                        <a class="btn-main" href="booking.html">Booking</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- header close -->
+
+            <!-- menu overlay begin -->
+            <div id="menu-overlay" class="slideDown">
+                <div class="container-fluid">
+                    <div class="row-fluid">
+                        <div class="col-md-12">
+                            <div id="mo-button-close">
+                                <div class="line-1"></div>
+                                <div class="line-2"></div>
+                            </div>
+
+                            <div class="pt80 pb80">
+                                <div class="mo-nav text-center">
+                                    <a href="index.html">
+                                        <img class="logo" src="images/logo.png" alt="">
+                                    </a>
+
+                                    <div class="spacer-single"></div>
+
+                                    <!-- mainmenu begin -->
+                                    <ul id="mo-menu">
+                                        <li>
+                                            Home
+                                            <ul>
+                                                <li><a href="index.html">Fullscreen Slider</a></li>
+                                                <li><a href="index-slider-2.html">Fullscreen Slider 2</a></li>
+                                                <li><a href="index-slider-3.html">Fullscreen Slider 3</a></li>
+                                                <li><a href="index-full-page.html">Full Page</a></li>
+                                                <li><a href="index-video-background.html">Fullsreen Video</a></li>
+                                                <li><a href="index-room-slider-1.html">New: Room Slider 1</a></li>
+                                                <li><a href="index-snowy.html">New: Slider + Snow</a></li>
+                                            </ul>
+                                        </li>
+                                        <li><a href="about.html">About</a></li>
+                                        <li>
+                                            Rooms
+                                            <ul>
+                                                <li><a href="room-2-cols.html">2 Columns</a></li>
+                                                <li><a href="room.html">3 Columns</a></li>
+                                                <li><a href="room-single.html">Room Single</a></li>
+                                            </ul>
+                                        </li>
+                                        <li><a href="booking.html">Booking</a></li>
+                                        <li><a href="offer.html">Offers</a></li>
+                                        <li><a href="blog.html">Blog</a></li>
+                                        <li><a href="gallery.html">Gallery</a></li>
+                                        <li><a href="contact.html">Contact</a></li>
+                                    </ul>
+                                    <!-- mainmenu close -->
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <!-- menu overlay close -->
+
+        <!-- content begin -->
+        <div id="content" class="no-bottom no-top">
+
+            <!-- float text begin -->
+            <div class="float-text">
+                <div class="de_social-icons">
+                    <a href="contact.html" aria-label="Contact us on Facebook"><i class="fa fa-facebook fa-lg"></i></a>
+                    <a href="contact.html" aria-label="Contact us on Twitter"><i class="fa fa-twitter fa-lg"></i></a>
+                    <a href="contact.html" aria-label="Contact us on Instagram"><i class="fa fa-instagram fa-lg"></i></a>
+                </div>
+                <span><a href="booking.html">Book Now</a></span>
+            </div>
+            <!-- float text close --> 
+
+            <section class="no-top no-bottom jarallax vertical-center" data-video-src="mp4:video/local-video.mp4">
+                <div class="de-overlay v-center">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <h1>Enjoy Your<br>Dream Vacation</h1>
+                                <p class="lead">Lorem ipsum enim dolor ea anim reprehenderit laboris aliquip sed dolore.</p>
+                                <a class="btn-main" href="room.html"><span>Choose Room</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="no-top no-bottom bg-color text-light">
+                <div class="container-fluid">
+                    <div class="row g-0">
+                        <div class="col-md-4 p-3" data-bgcolor="rgba(0, 0, 0, .2)">
+                            <div class="info-box padding20">
+                                <i class="icon_clock_alt"></i>
+                                <div class="info-box_text">
+                                    <div class="info-box_title">Opening Times</div>
+                                    <div class="info-box_subtite">Monday - Friday: 09:00 - 18:00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 p-3" data-bgcolor="rgba(0, 0, 0, .4)">
+                            <div class="info-box padding20">
+                                <i class="icon_house_alt"></i>
+                                <div class="info-box_text">
+                                    <div class="info-box_title">Our Location</div>
+                                    <div class="info-box_subtite">New Delhi, Delhi, India</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 p-3" data-bgcolor="rgba(0, 0, 0, .6)">
+                            <div class="info-box padding20">
+                                <i class="icon_headphones"></i>
+                                <div class="info-box_text">
+                                    <div class="info-box_title">Customer Support</div>
+                                    <div class="info-box_subtite">+91-12345 67890</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="clearfix"></div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="jarallax">
+                <img src="images/background/7.jpg" class="jarallax-img" alt="">
+                <div class="container">
+                    <div class="row gx-4">
+                        <div class="col-lg-12 text-center">
+                            <h2 class="title center">Our Rooms
+                                <span class="small-border"></span>
+                            </h2>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="de-room">
+                                <div class="d-image">
+                                    <div class="d-label">only 2 room left</div>
+                                    <div class="d-details">
+                                        <span class="d-meta-1">
+                                            <img src="images/ui/user.svg" alt="">2 Guests
+                                        </span>
+                                        <span class="d-meta-2">
+                                            <img src="images/ui/floorplan.svg" alt="">30 ft
+                                        </span>
+                                    </div>
+                                    <a href="room-single.html">
+                                        <img src="images/room/1.jpg" class="img-fluid" alt="">
+                                        <img src="images/room/1-alt.jpg" class="d-img-hover img-fluid" alt="">
+                                    </a>
+                                </div>
+                                
+                                <div class="d-text">
+                                    <h3>Standard Room</h3>
+                                    <p>Most hotels and major hospitality companies have set industry standards to classify hotel types. An upscale full-service hotel facility offers luxury...</p>
+                                    <a href="room-single.html" class="btn-line"><span>Book Now For ₹2900</span></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="de-room">
+                                <div class="d-image">
+                                    <div class="d-label">only 1 room left</div>
+                                    <div class="d-details">
+                                        <span class="d-meta-1">
+                                            <img src="images/ui/user.svg" alt="">2 Guests
+                                        </span>
+                                        <span class="d-meta-2">
+                                            <img src="images/ui/floorplan.svg" alt="">35 ft
+                                        </span>
+                                    </div>
+                                    <a href="room-single.html">
+                                        <img src="images/room/2.jpg" class="img-fluid" alt="">
+                                        <img src="images/room/2-alt.jpg" class="d-img-hover img-fluid" alt="">
+                                    </a>
+                                </div>
+                                
+                                <div class="d-text">
+                                    <h3>Deluxe Room</h3>
+                                    <p>Most hotels and major hospitality companies have set industry standards to classify hotel types. An upscale full-service hotel facility offers luxury...</p>
+                                    <a href="room-single.html" class="btn-line"><span>Book Now For ₹3900</span></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="de-room">
+                                <div class="d-image">
+                                    <div class="d-label">only 3 room left</div>
+                                    <div class="d-details">
+                                        <span class="d-meta-1">
+                                            <img src="images/ui/user.svg" alt="">2 Guests
+                                        </span>
+                                        <span class="d-meta-2">
+                                            <img src="images/ui/floorplan.svg" alt="">40 ft
+                                        </span>
+                                    </div>
+                                    <a href="room-single.html">
+                                        <img src="images/room/3.jpg" class="img-fluid" alt="">
+                                        <img src="images/room/3-alt.jpg" class="d-img-hover img-fluid" alt="">
+                                    </a>
+                                </div>
+                                
+                                <div class="d-text">
+                                    <h3>Premier Room</h3>
+                                    <p>Most hotels and major hospitality companies have set industry standards to classify hotel types. An upscale full-service hotel facility offers luxury...</p>
+                                    <a href="room-single.html" class="btn-line"><span>Book Now For ₹4900</span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-intro" class="pt60" data-bgcolor="#79552A">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-3 col-6">
+                            <div class="spacer-double sm-hide"></div>
+                            <img src="images/misc/1.jpg" alt="" class="img-responsive wow fadeInUp" data-wow-duration="1s">
+                        </div>
+
+                        <div class="col-lg-3 col-6">
+                            <img src="images/misc/2.jpg" alt="" class="img-responsive wow fadeInUp" data-wow-duration="1.5s">
+                        </div>
+                        
+                        <div class="col-lg-6 wow fadeIn">
+                                <div class="padding20">
+                                <h2 class="title mb10">The Luxury Experience<br>You'll Remember
+                                    <span class="small-border"></span>
+                                </h2>
+
+                                <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</p>
+
+                                <a href="booking.html" class="btn-line"><span>Book Now</span></a>
+                                
+                                </div>
+                        </div>
+                        
+                        <div class="clearfix"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="jarallax">
+                <img src="images/background/4.jpg" class="jarallax-img" alt="">
+                <div class="container">
+                    <div class="row gx-4">
+                        <div class="col-lg-12 text-center">
+                            <h2 class="title center">Testimonials
+                                <span class="small-border"></span>
+                            </h2>
+                        </div>
+
+                        <div class="col-md-8 offset-md-2 wow fadeInUp">
+                            
+                            <div id="testimonial-carousel-single" class="owl-carousel owl-theme wow fadeInUp">
+                                <blockquote class="testimonial-big">
+                                    <span class="d-testi">The rooms were clean, very comfortable, and the staff was amazing. They went over and beyond to help make our stay enjoyable. I highly recommend this hotel for anyone visiting downtown</span>
+                                    <span class="name">Benedict Mervine, Customer</span>
+                                </blockquote>
+                                
+                                <blockquote class="testimonial-big">
+                                    <span class="d-testi">They were extremely accommodating and allowed us to check in early at like 10am. We got to hotel super early and I didn’t wanna wait. So this was a big plus. The sevice was exceptional as well. Would definitely send a friend there.</span>
+                                    <span class="name">Doretta Mccourtney, Customer</span>
+                                </blockquote>
+                                
+                                <blockquote class="testimonial-big">
+                                    <span class="d-testi">I had a wonderful experience at the hotel. Every staff member I encountered, from the valet to the check- in to the cleaning staff were delightful and eager to help! Thank you! Will recommend to my colleagues!</span>
+                                    <span class="name">Carole Hunckler, Customer</span>
+                                </blockquote>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="no-top pl20 pr20">
+                <div class="subfooter">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-md-6">&copy; Copyright 2024 - Seaside Hotel by <span class="id-color">Probild</span></div>
+                            <div class="col-md-6 text-right">
+                                <div class="social-icons">
+                                    <a href="contact.html" aria-label="Contact us on Facebook"><i class="fa fa-facebook fa-lg"></i></a>
+                                    <a href="contact.html" aria-label="Contact us on Twitter"><i class="fa fa-twitter fa-lg"></i></a>
+                                    <a href="blog.html" aria-label="Read our updates (RSS)"><i class="fa fa-rss fa-lg"></i></a>
+                                    <a href="contact.html" aria-label="Contact us on Google Plus"><i class="fa fa-google-plus fa-lg"></i></a>
+                                    <a href="contact.html" aria-label="Contact us on Skype"><i class="fa fa-skype fa-lg"></i></a>
+                                    <a href="gallery.html" aria-label="View our gallery"><i class="fa fa-dribbble fa-lg"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="#content" id="back-to-top" aria-label="Back to top"></a>
+            </footer>
+
+        </div>
+        <!-- content close -->
+
+        </div>
+        <!-- wrapper close -->
+
+        <!-- Javascript Files
+    ================================================== -->
+        <script src="js/plugins.js"></script>
+        <script src="js/designesia.js"></script>
+
+    </body>
+</html>
